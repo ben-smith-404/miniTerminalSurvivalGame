@@ -1,16 +1,17 @@
 import pygame
-from main_menu import MainMenu
+from menus.main_menu import MainMenu
+from menus.table_test import TableTest
 
 class Game:
     def __init__(self):
         self._init_pygame()
         self.screen = pygame.display.set_mode([800,500])
-        self.menu = MainMenu(self.screen)
+        self.menu = TableTest(self.screen)
         self.next_action = ""
 
     def _init_pygame(self):
         pygame.init()
-        pygame.display.set_caption("Survival in 800AD")
+        pygame.display.set_caption("Survival Simulator")
 
     def main_loop(self):
         while True:
@@ -32,8 +33,7 @@ class Game:
 
     def _process_logic(self):
         if self.next_action == "New Game":
-            # self.menu = NewGameMenu()
-            pass
+            self.menu = TableTest(self.screen)
         elif self.next_action == "Load Game":
             # self.menu = LoadGameMenu()
             pass

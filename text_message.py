@@ -6,21 +6,31 @@ from pygame import Color
 
 class Message:
     def __init__(self, screen, message):
+        # set some default values for displaying text
         self.font = pygame.font.SysFont('dejavusansmono',22)
         self.default_text_colour = Color("azure")
-        self.last_position = 0
+
+        #  initialise some empty variables to keep track of the position on screen
+        self.vertical_position = 0
+        self.horizontal_position = 8
         self.screen = screen
         self.message = message
         self.surfaces = []
+
+        # create the surfaces we need to display the message
         self.make_message_into_surfaces()
     
+    # this method draws all the surfaces created using make_message_into_surfaces onto the screen
     def draw(self):
         for surface in self.surfaces:
-            self.draw_rect(surface)
-        self.last_position = 0
+            self.draw_rectangle(surface)
+        self.vertical_position = 0
+        self.horizontal_position = 8
 
+    # this method loops through all words in the message and turns them into surfaces that fit on the 
+    # screen
     def make_message_into_surfaces(self):
-        # initialise blank variable
+        # initialise blank variable for testing the length of the message
         temp_message = ""
 
         # create a new empty surface as a default
@@ -32,7 +42,7 @@ class Message:
             temp_message = temp_message + word + " "
             # render the temporary message
             new_surface = self.font.render(temp_message, True, self.default_text_colour)
-            #  check if the temporary surface is wider than the screen minus some padding
+            #  check if the temporary surface is wider than the screen (minus some padding)
             if new_surface.get_width() <= (self.screen.get_width() - 16):
                 #  if it is not wider, it is a candidate to be rendered as one surface
                 last_surface = new_surface
@@ -46,8 +56,10 @@ class Message:
         # if we have finished the loop and there is still a surface remaining, add the surface
         self.surfaces.append(last_surface)
 
-    def draw_rect(self, surface):
+    # this method draws a rectangle containing a surface onto the existing screen. It updates the 
+    # last_vertical_position variable to allow the next rectance to be drawn below it
+    def draw_rectangle(self, surface):
         text_rect = surface.get_rect()
-        text_rect.topleft = (8, self.last_position)
-        self.last_position = self.last_position + 30
+        text_rect.topleft = (self.horizontal_position, self.vertical_position)
+        self.vertical_position = self.vertical_position + 30
         self.screen.blit(surface, text_rect)
