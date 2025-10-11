@@ -9,34 +9,71 @@ class TableView(Message):
     def __init__(self, screen, message, table):
         super().__init__(screen, message)
         self.table = table
-        self.table_spacing = (self.screen.get_width() - 16) / len(self.table[0])
-        self.make_table_into_surfaces()
+        self.table_surfaces = []
+        # self.make_table_into_surfaces()
 
     def make_table_into_surfaces(self):
+        self.table_spacing = [] 
         for row in self.table:
-            for item in row:
-                self.surfaces.append(self.font.render("| " + str(item), True, self.default_text_colour))
+            i = 0
+            row_surfaces = []
+            while i < len(row):
+                surface = self.font.render(str(row[i]), True, self.default_text_colour)
+                try:
+                    if (surface.get_width() + 2) > self.table_spacing[i]:
+                        self.table_spacing[i] = surface.get_width() + 5
+                except IndexError:
+                    self.table_spacing.append(surface.get_width() + 5)
+                row_surfaces.append(surface)
+                i += 1
+            self.table_surfaces.append(row_surfaces)
 
-    # this method draws a rectangle containing a surface onto the existing screen. It updates the 
-    # last_vertical_position variable to allow the next rectance to be drawn below it
-    def draw_rectangle(self, surface):
-        # if the surface is bigger than the table spacing, it's not a table and should be drawn on a 
-        # new line
-        if surface.get_width() > self.table_spacing:
-            self.horizontal_position = 8
-            text_rect = surface.get_rect()
-            text_rect.topleft = (self.horizontal_position, self.vertical_position)
-            self.vertical_position = self.vertical_position + 30
-        # if the surface is smaller than the table space but adding it would make it wider than the 
-        # screen it needs to be on a new row
-        elif (self.horizontal_position + self.table_spacing) > (self.screen.get_width() - 16):
-            self.horizontal_position = 8
-            self.vertical_position = self.vertical_position + 30
-            text_rect = surface.get_rect()
-            text_rect.topleft = (self.horizontal_position, self.vertical_position)
-        # Otherwise the surface will fit
-        else:
-            self.horizontal_position = self.horizontal_position + self.table_spacing
-            text_rect = surface.get_rect()
-            text_rect.topleft = (self.horizontal_position, self.vertical_position)
-        self.screen.blit(surface, text_rect)
+    def draw(self):
+        super().draw()
+        self.table_surfaces = []
+        self.make_table_into_surfaces()
+        self.draw_table()
+ 
+    def draw_table(self):
+        # calculate the height and width of the table
+        table_width = sum(self.table_spacing) + (len(self.table_spacing) * 2) + 2
+        table_height = len(self.table) * 32
+
+        # draw the first horizontal and vertical lines for the table
+        self.draw_table_line(table_width, 2)
+        self.draw_table_line(2, table_height)
+
+        # update the horizontal position to draw the next element
+        self.horizontal_position = 12
+
+        # loop through the surfaces and draw the rest of the vertical lines
+        for width in self.table_spacing:
+            self.horizontal_position += width
+            self.draw_table_line(2, table_height)
+            self.horizontal_position += 2
+        self.horizontal_position = 12
+
+        for row in self.table_surfaces:
+            i = 0
+            for surface in row:
+                self.horizontal_position += 2
+                self.draw_table_rectangle(surface)
+                self.horizontal_position += self.table_spacing[i]
+                i += 1
+            self.horizontal_position = 10
+            self.vertical_position += 30
+            self.draw_table_line(table_width, 2)
+            self.horizontal_position = 12
+            self.vertical_position += 2
+
+    def draw_table_rectangle(self, surface):
+        text_rect = surface.get_rect()
+        text_rect.topleft = (self.horizontal_position, self.vertical_position)
+        self.screen.blit(surface, text_rect)        
+
+    def draw_table_line(self, width, height):
+        pygame.draw.rect(self.screen, self.default_text_colour,(
+                self.horizontal_position,
+                self.vertical_position,
+                width,
+                height))

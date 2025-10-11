@@ -22,10 +22,10 @@ class Message:
     
     # this method draws all the surfaces created using make_message_into_surfaces onto the screen
     def draw(self):
-        for surface in self.surfaces:
-            self.draw_rectangle(surface)
         self.vertical_position = 0
         self.horizontal_position = 8
+        for surface in self.surfaces:
+            self.draw_rectangle(surface)
 
     # this method loops through all words in the message and turns them into surfaces that fit on the 
     # screen
