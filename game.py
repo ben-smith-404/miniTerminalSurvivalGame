@@ -1,47 +1,53 @@
 import pygame
 from menus.main_menu import MainMenu
-from menus.table_test import TableTest
+from menus.new_game_config import GameConfigTable
 
 class Game:
     def __init__(self):
-        self._init_pygame()
+        self.init_pygame()
         self.screen = pygame.display.set_mode([800,500])
-        self.menu = TableTest(self.screen)
+        self.menu = MainMenu(self.screen)
         self.next_action = ""
 
-    def _init_pygame(self):
+    def init_pygame(self):
         pygame.init()
         pygame.display.set_caption("Survival Simulator")
 
     def main_loop(self):
         while True:
-            self._handle_inputs()
-            self._process_logic()
-            self._draw()
+            self.handle_inputs()
+            self.process_logic()
+            self.draw()
 
-    def _handle_inputs(self):
+    def handle_inputs(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 quit()
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_UP:
+                if event.key == pygame.K_RIGHT:
+                    self.menu.option_right()
+                elif event.key == pygame.K_LEFT:
+                    self.menu.option_left()
+                elif event.key == pygame.K_UP:
                     self.menu.option_up()
                 elif event.key == pygame.K_DOWN:
                     self.menu.option_down()
                 elif event.key == pygame.K_RETURN:
                     self.next_action = self.menu.get_highlighted_option()
+                elif event.key == pygame.K_TAB:
+                    self.menu.change_editable_component()
 
-    def _process_logic(self):
-        if self.next_action == "New Game":
-            self.menu = TableTest(self.screen)
-        elif self.next_action == "Load Game":
-            # self.menu = LoadGameMenu()
+    def process_logic(self):
+        if self.next_action == "New game":
+            self.menu = GameConfigTable(self.screen)
+        elif self.next_action == "Load game":
+            # self.menu = LoadGameMenu(self.screen)
             pass
-        elif self.next_action == "Quit Game":
+        elif self.next_action == "Quit game":
             quit()
         self.next_action = ""
             
-    def _draw(self):
+    def draw(self):
         self.screen.fill("black")
         self.menu.draw()
         pygame.display.flip()
