@@ -33,9 +33,13 @@ class Game:
                 elif event.key == pygame.K_DOWN:
                     self.menu.option_down()
                 elif event.key == pygame.K_RETURN:
-                    self.next_action = self.menu.get_highlighted_option()
+                    self.next_action = self.menu.confirm_action()
                 elif event.key == pygame.K_TAB:
                     self.menu.change_editable_component()
+                elif event.key == pygame.K_BACKSPACE:
+                    self.menu.backspace()
+                else:
+                    self.menu.add_text(event.unicode)
 
     def process_logic(self):
         if self.next_action == "New game":

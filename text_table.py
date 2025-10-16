@@ -1,17 +1,23 @@
 # This class is used to generate tables that players can view and interact with. It extends the 
 # basic funtionality of the menu class, but adds the ability to display a table between the message
-# and the menu. This table is editable so players can enter values and confirm them using the menu
+# and the menu. This table can be made editable so players can enter values and confirm them using the menu
 
 import pygame
 from text_menu import Menu
 
 class Table(Menu):
-    def __init__(self, screen, message, table, options):
+    def __init__(self, screen, message, table, options, editable=True, uneditable_columns=[]):
         super().__init__(screen, message, options)
         self.table = table
-        self.editable = "table"
-        self.highlighted_table_cell = [1,1]
-        self.highlighted_option = ""
+        self.is_table_editable = editable
+        self.uneditable_columns = uneditable_columns
+        if self.is_table_editable:
+            self.editable = "table"
+            self.highlighted_option = ""
+            self.highlighted_table_cell = [1,1]
+            self.check_highlighted_column_is_editable()
+        else:
+            self.editable = "menu"
 
     def make_table_into_surfaces(self):
         self.table_surfaces = []
@@ -87,9 +93,11 @@ class Table(Menu):
         if self.editable == "table":
             self.editable = "menu"
             self.highlighted_option = self.options[self.highlighted_option_key]
-        else:
+        elif self.is_table_editable:
             self.editable = "table"
             self.highlighted_option = ""
+        else:
+            super().change_editable_component()        
 
     def change_highlighted_cell(self, direction):
         if direction == "LEFT":
@@ -100,11 +108,17 @@ class Table(Menu):
             self.highlighted_table_cell[0] -= 1
         elif direction == "DOWN":
             self.highlighted_table_cell[0] += 1
+        
+        self.check_highlighted_column_is_editable()
+        
+        if self.highlighted_table_cell[0] == 0 or self.highlighted_table_cell[0] >= len(self.table):
+            self.highlighted_table_cell[0] = 1
 
-        if self.highlighted_option_key >= len(self.options):
-            self.highlighted_option_key = 0
-        elif self.highlighted_option_key < 0:
-            self.highlighted_option_key = len(self.options) - 1
+    def check_highlighted_column_is_editable(self):
+        if self.highlighted_table_cell[1] == 0 or self.highlighted_table_cell[1] >= len(self.table[0]):
+            self.highlighted_table_cell[1] = 1
+        if self.highlighted_table_cell[1] in self.uneditable_columns:
+            self.change_highlighted_cell("RIGHT")
 
     def option_right(self):
         if self.editable == "table":
@@ -129,3 +143,21 @@ class Table(Menu):
             self.change_highlighted_cell("DOWN")
         else:
             super().option_down()
+
+    def confirm_action(self):
+        if self.editable == "table":
+            self.edit_highlighted_cell()
+        else:
+            return super().confirm_action()
+        
+    def edit_highlighted_cell(self):
+        pass
+
+    def backspace(self):
+        if self.editable == "table":
+            self.edit_highlighted_cell()
+        else:
+            super().option_left()
+
+    def add_text(self, char):
+        pass

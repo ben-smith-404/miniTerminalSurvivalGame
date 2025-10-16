@@ -65,5 +65,11 @@ class Menu(Message):
     def change_editable_component(self):
         self.change_highlighted_option("RIGHT")
 
-    def get_highlighted_option(self):
+    def confirm_action(self):
         return self.highlighted_option
+    
+    def backspace(self):
+        self.option_left()
+
+    def add_text(self, char):
+        pass
