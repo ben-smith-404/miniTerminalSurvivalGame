@@ -10,21 +10,21 @@ from pygame import Color
 class Menu(Message):
     def __init__(self, screen, message, options):
         super().__init__(screen, message)
-        self.highlighted_option_bg_colour = Color("azure")
-        self.highlighed_option_font_colour = Color("deepskyblue")
+        self.highlighted_option_bg_colour = Color("black")
+        self.highlighed_option_font_colour = Color("limegreen")
         self.options = options
         self.highlighted_option_key = 0
         self.highlighted_option = options[self.highlighted_option_key]
 
-    def draw(self):
-        super().draw()
+    def draw(self, time):
+        super().draw(time)
         self.draw_options()
 
     def make_options_into_surfaces(self):
         self.option_surfaces = []
         for option in self.options:
             if option == self.highlighted_option:
-                surface = self.font.render("> " + option, True, self.highlighed_option_font_colour, self.highlighted_option_bg_colour)
+                surface = self.font.render("> " + option, True, self.highlighed_option_font_colour)
             else:
                 surface = self.font.render(option, True, self.default_text_colour)
             self.option_surfaces.append(surface)

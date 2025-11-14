@@ -1,5 +1,5 @@
 # This class is used to display a message to the player. It takes a message and displays it 
-# in a default location to the player.
+# in a default location to the player. 
 
 import pygame
 from pygame import Color
@@ -18,7 +18,7 @@ class Message:
         self.message_surfaces = []
     
     # this method draws all the surfaces created using make_message_into_surfaces onto the screen
-    def draw(self):
+    def draw(self, time):
         self.draw_message()
 
     def draw_message(self):

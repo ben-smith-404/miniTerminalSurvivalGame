@@ -6,6 +6,12 @@ class Game:
     def __init__(self):
         self.init_pygame()
         self.screen = pygame.display.set_mode([800,500])
+
+        self.clock = pygame.time.Clock()
+        self.time = 0
+        self.timer_event = pygame.USEREVENT+1
+        pygame.time.set_timer(self.timer_event, 500)
+
         self.menu = MainMenu(self.screen)
         self.next_action = ""
 
@@ -15,6 +21,7 @@ class Game:
 
     def main_loop(self):
         while True:
+            self.clock.tick(60)
             self.handle_inputs()
             self.process_logic()
             self.draw()
@@ -23,6 +30,8 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 quit()
+            elif event.type == self.timer_event:
+                self.time += 1
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
                     self.menu.option_right()
@@ -53,5 +62,5 @@ class Game:
             
     def draw(self):
         self.screen.fill("black")
-        self.menu.draw()
+        self.menu.draw(self.time)
         pygame.display.flip()
