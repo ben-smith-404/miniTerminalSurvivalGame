@@ -2,6 +2,7 @@
 # basic funtionality of the menu class, but adds the ability to display a table between the message
 # and the menu. This table can be made editable so players can enter values and confirm them using the menu
 
+import string
 import pygame
 from enum import Enum
 from text_menu import Menu
@@ -12,17 +13,15 @@ class Editable(Enum):
     MENU = 3
 
 class Table(Menu):
-    def __init__(self, screen, message, table, options, editable=True, uneditable_columns=[]):
+    def __init__(self, screen, message, table, options, table_config):
         super().__init__(screen, message, options)
         self.table = table
-        self.is_table_editable = editable
-        self.uneditable_columns = uneditable_columns
+        self.table_config = table_config
+        self.is_table_editable, self.highlighted_table_cell = self.get_first_editable_cell()
         self.time = 0
         if self.is_table_editable:
             self.editable = Editable.TABLE
             self.highlighted_option = ""
-            self.highlighted_table_cell = [1,1]
-            self.check_highlighted_column_is_editable()
         else:
             self.editable = Editable.MENU
 
@@ -41,10 +40,13 @@ class Table(Menu):
                 else:
                     surface = self.font.render(str(row[i]), True, self.default_text_colour)
                 try:
-                    if (surface.get_width() + 2) > self.table_spacing[i]:
-                        self.table_spacing[i] = surface.get_width() + 5
+                    if (surface.get_width() + 10) > self.table_spacing[i]:
+                        self.table_spacing[i] = surface.get_width() + 10
                 except IndexError:
-                    self.table_spacing.append(surface.get_width() + 5)
+                    if surface.get_width() < 300:
+                        self.table_spacing.append(300)
+                    else:
+                        self.table_spacing.append(surface.get_width() + 10)
                 row_surfaces.append(surface)
                 i += 1
             self.table_surfaces.append(row_surfaces)
@@ -115,27 +117,31 @@ class Table(Menu):
     def change_highlighted_cell(self, direction):
         if direction == "LEFT":
             self.highlighted_table_cell[1] -= 1
+            if self.highlighted_table_cell[1] < 0:
+                self.highlighted_table_cell[1] = len(self.table[0]) - 1
         elif direction == "RIGHT":
             self.highlighted_table_cell[1] += 1
+            if self.highlighted_table_cell[1] >= len(self.table[0]):
+                self.highlighted_table_cell[1] = 0
         elif direction == "UP":
             self.highlighted_table_cell[0] -= 1
+            if self.highlighted_table_cell[0] < 0:
+                self.highlighted_table_cell[0] = len(self.table) - 1
         elif direction == "DOWN":
             self.highlighted_table_cell[0] += 1
+            if self.highlighted_table_cell[0] >= len(self.table):
+                self.highlighted_table_cell[0] = 0
         
-        self.check_highlighted_column_is_editable()
-        
-        if self.highlighted_table_cell[0] == 0:
-            self.highlighted_table_cell[0] = len(self.table) - 1
-        elif self.highlighted_table_cell[0] >= len(self.table):
-            self.highlighted_table_cell[0] = 1
+        if self.table_config[self.highlighted_table_cell[0]][self.highlighted_table_cell[1]] == "un":
+            self.change_highlighted_cell(direction)
 
-    def check_highlighted_column_is_editable(self):
-        if self.highlighted_table_cell[1] == 0:
-            self.highlighted_table_cell[1] = len(self.table[0]) - 1
-        elif self.highlighted_table_cell[1] >= len(self.table[0]):
-            self.highlighted_table_cell[1] = 1
-        if self.highlighted_table_cell[1] in self.uneditable_columns:
-            self.change_highlighted_cell("RIGHT")
+
+    def get_first_editable_cell(self, cell=[]):
+        for row_index, row in enumerate(self.table_config):
+            for cell_index, cell in enumerate(row):
+                if cell != "un":
+                    return True, [row_index, cell_index]
+        return False, []
 
     def move_option_in_direction(self, direction):
         if self.editable == Editable.CELL:
@@ -206,7 +212,7 @@ class Table(Menu):
             super().option_left()
 
     def add_text(self, char):
-        if self.editable == Editable.CELL:
+        if self.editable == Editable.CELL and self.validate_input(char):
             new_string = self.editing[:self.cursor_position] + char + self.editing[self.cursor_position:]
             self.editing = new_string
             self.table[self.highlighted_table_cell[0]][self.highlighted_table_cell[1]] = self.editing
@@ -216,3 +222,12 @@ class Table(Menu):
 
     def show_cursor_position(self):
         return self.editing[:self.cursor_position] + "_" + self.editing[self.cursor_position+1:]
+    
+    def validate_input(self, char):
+        if self.table_config[self.highlighted_table_cell[0]][self.highlighted_table_cell[1]] == "al" and char.isalpha():
+            return True
+        if self.table_config[self.highlighted_table_cell[0]][self.highlighted_table_cell[1]] == "an" and char.isalnum():
+            return True
+        if self.table_config[self.highlighted_table_cell[0]][self.highlighted_table_cell[1]] == "nu" and char.isnumeric():
+            return True
+        return False

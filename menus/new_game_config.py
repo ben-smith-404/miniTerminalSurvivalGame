@@ -5,7 +5,13 @@ class GameConfigTable(Table):
     def __init__(self, screen):
         super().__init__(
             screen, 
-            "Welcome to Survival in 800AD! Use the arrow keys to select an option below and press the enter or return key to select it", 
-            [["New game", "Load game", "Quit game"],[0, 1, 2],[3,4,5]],
-            ["Back", "Next"]
+            """
+            It was a moody night on the shores of the great sea. The moon and stars barely visible through
+            low and ominous clouds. 
+            \r\nA new legend had been born that night, leading the people to their hard won freedom with a simple 
+            message. \"No more kings, no more slaves, we are free\"
+            """, 
+            [["The name of this leader", "Jack Rogers"],["The number of people rescued", "80"]],
+            ["Back to main menu", "Start the game"],
+            [["un", "al"],["un", "nu"]]
                     )

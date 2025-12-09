@@ -4,7 +4,8 @@ from menus.new_game_config import GameConfigTable
 
 class Game:
     def __init__(self):
-        self.init_pygame()
+        pygame.init()
+        pygame.display.set_caption("Survival Simulator")
         self.screen = pygame.display.set_mode([800,500])
 
         self.clock = pygame.time.Clock()
@@ -14,10 +15,6 @@ class Game:
 
         self.menu = MainMenu(self.screen)
         self.next_action = ""
-
-    def init_pygame(self):
-        pygame.init()
-        pygame.display.set_caption("Survival Simulator")
 
     def main_loop(self):
         while True:
@@ -52,6 +49,10 @@ class Game:
 
     def process_logic(self):
         if self.next_action == "New game":
+            self.menu = GameConfigTable(self.screen)
+        elif self.next_action == "Back to main menu":
+            self.menu = MainMenu(self.screen)
+        elif self.menu == "Start the game":
             self.menu = GameConfigTable(self.screen)
         elif self.next_action == "Load game":
             # self.menu = LoadGameMenu(self.screen)
